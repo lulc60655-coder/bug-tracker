@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Enterprise Bug Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .nav-right span {
+            color: white;
+            font-size: 14px;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+        }
+        
+        .button-group {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #f8f9fa;
+        }
+        
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-open {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .badge-in-progress {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        
+        .badge-resolved {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .badge-critical {
+            background: #ffcdd2;
+            color: #b71c1c;
+        }
+        
+        .badge-high {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+        
+        .badge-medium {
+            background: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .badge-low {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .link-button {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+            padding: 0;
+        }
+        
+        .link-button:hover {
+            color: #764ba2;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🐛 Enterprise Bug Tracker</h1>
+        <div class="nav-right">
+            <span id="currentUser"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div id="successMessage" class="success-message"></div>
+        <div id="errorMessage" class="error-message"></div>
+        
+        <div class="stats-grid" id="statsGrid">
+            <!-- Stats will be loaded here -->
+        </div>
+        
+        <div class="card">
+            <h2 class="section-title">Bugs</h2>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="openAddBugModal()">+ Add New Bug</button>
+                <button class="btn btn-secondary" onclick="loadBugs()">Refresh</button>
+            </div>
+            
+            <table id="bugsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Assigned To</th>
+                        <th>Created By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bugsBody">
+                    <!-- Bugs will be loaded here -->
+                </tbody>
+            </table>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                No bugs found. Create one to get started!
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add/Edit Bug Modal -->
+    <div id="bugModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBugModal()">&times;</span>
+            <div class="modal-header" id="bugModalTitle">Add New Bug</div>
+            
+            <form id="bugForm">
+                <div class="form-group">
+                    <label for="bugTitle">Title *</label>
+                    <input type="text" id="bugTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bugDescription">Description *</label>
+                    <textarea id="bugDescription" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bugAssignedTo">Assigned To</label>
+                    <input type="text" id="bugAssignedTo">
+                </div>
+                
+                <div class="form-group">
+                    <label for="bugPriority">Priority</label>
+                    <select id="bugPriority">
+                        <option value="LOW">Low</option>
+                        <option value="MEDIUM" selected>Medium</option>
+                        <option value="HIGH">High</option>
+                        <option value="CRITICAL">Critical</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bugStatus">Status</label>
+                    <select id="bugStatus">
+                        <option value="OPEN">Open</option>
+                        <option value="IN_PROGRESS">In Progress</option>
+                        <option value="RESOLVED">Resolved</option>
+                        <option value="CLOSED">Closed</option>
+                        <option value="REOPENED">Reopened</option>
+                    </select>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Save Bug</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeBugModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- View Bug Modal -->
+    <div id="bugDetailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBugDetailModal()">&times;</span>
+            <div class="modal-header" id="bugDetailTitle"></div>
+            
+            <div id="bugDetail"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentBugId = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                window.location.href = '/login.html';
+            }
+            
+            document.getElementById('currentUser').textContent = `Welcome, ${user.username}!`;
+            loadStats();
+            loadBugs();
+        });
+        
+        function loadStats() {
+            fetch('/api/bugs')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.stats) {
+                        const stats = data.stats;
+                        document.getElementById('statsGrid').innerHTML = `
+                            <div class="stat-card">
+                                <h3>Total Bugs</h3>
+                                <div class="number">${stats.total || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Open</h3>
+                                <div class="number">${stats.open || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>In Progress</h3>
+                                <div class="number">${stats.inProgress || 0}</div>
+                            </div>
+                            <div class="stat-card">
+                                <h3>Resolved</h3>
+                                <div class="number">${stats.resolved || 0}</div>
+                            </div>
+                        `;
+                    }
+                });
+        }
+        
+        function loadBugs() {
+            fetch('/api/bugs')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        const bugs = data.data;
+                        const tbody = document.getElementById('bugsBody');
+                        const emptyState = document.getElementById('emptyState');
+                        
+                        if (bugs.length === 0) {
+                            tbody.innerHTML = '';
+                            emptyState.style.display = 'block';
+                        } else {
+                            emptyState.style.display = 'none';
+                            tbody.innerHTML = bugs.map(bug => `
+                                <tr>
+                                    <td>#${bug.id}</td>
+                                    <td><button class="link-button" onclick="viewBug(${bug.id})">${bug.title}</button></td>
+                                    <td><span class="badge badge-${bug.status.toLowerCase()}">${bug.status}</span></td>
+                                    <td><span class="badge badge-${bug.priority.toLowerCase()}">${bug.priority}</span></td>
+                                    <td>${bug.assignedTo || '-'}</td>
+                                    <td>${bug.createdBy}</td>
+                                    <td>
+                                        <button class="link-button" onclick="editBug(${bug.id})">Edit</button>
+                                        <button class="link-button" onclick="deleteBug(${bug.id})">Delete</button>
+                                    </td>
+                                </tr>
+                            `).join('');
+                        }
+                        loadStats();
+                    }
+                })
+                .catch(err => showError('Failed to load bugs'));
+        }
+        
+        function openAddBugModal() {
+            currentBugId = null;
+            document.getElementById('bugModalTitle').textContent = 'Add New Bug';
+            document.getElementById('bugForm').reset();
+            document.getElementById('bugModal').style.display = 'block';
+        }
+        
+        function closeBugModal() {
+            document.getElementById('bugModal').style.display = 'none';
+            currentBugId = null;
+        }
+        
+        function closeBugDetailModal() {
+            document.getElementById('bugDetailModal').style.display = 'none';
+        }
+        
+        function editBug(id) {
+            fetch(`/api/bugs/${id}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.bug) {
+                        const bug = data.bug;
+                        currentBugId = bug.id;
+                        document.getElementById('bugModalTitle').textContent = `Edit Bug #${bug.id}`;
+                        document.getElementById('bugTitle').value = bug.title;
+                        document.getElementById('bugDescription').value = bug.description;
+                        document.getElementById('bugAssignedTo').value = bug.assignedTo || '';
+                        document.getElementById('bugPriority').value = bug.priority;
+                        document.getElementById('bugStatus').value = bug.status;
+                        document.getElementById('bugModal').style.display = 'block';
+                    }
+                });
+        }
+        
+        function viewBug(id) {
+            fetch(`/api/bugs/${id}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.bug) {
+                        const bug = data.bug;
+                        const history = data.history || [];
+                        
+                        document.getElementById('bugDetailTitle').textContent = `Bug #${bug.id} - ${bug.title}`;
+                        document.getElementById('bugDetail').innerHTML = `
+                            <div class="form-group">
+                                <label>Description</label>
+                                <p>${bug.description}</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <p><span class="badge badge-${bug.status.toLowerCase()}">${bug.status}</span></p>
+                            </div>
+                            <div class="form-group">
+                                <label>Priority</label>
+                                <p><span class="badge badge-${bug.priority.toLowerCase()}">${bug.priority}</span></p>
+                            </div>
+                            <div class="form-group">
+                                <label>Assigned To</label>
+                                <p>${bug.assignedTo || 'Unassigned'}</p>
+                            </div>
+                            <div class="form-group">
+                                <label>Created By</label>
+                                <p>${bug.createdBy}</p>
+                            </div>
+                            <div class="form-group">
+                                <label>History</label>
+                                <div style="max-height: 200px; overflow-y: auto;">
+                                    ${history.length === 0 ? '<p>No changes yet</p>' : 
+                                      history.map(h => `<p><small><strong>${h.changedBy}</strong> changed ${h.fieldName} from <em>${h.oldValue}</em> to <em>${h.newValue}</em></small></p>`).join('')}
+                                </div>
+                            </div>
+                            <div class="button-group">
+                                <button class="btn btn-primary" onclick="editBug(${bug.id})">Edit</button>
+                                <button class="btn btn-secondary" onclick="closeBugDetailModal()">Close</button>
+                            </div>
+                        `;
+                        document.getElementById('bugDetailModal').style.display = 'block';
+                    }
+                });
+        }
+        
+        function deleteBug(id) {
+            if (confirm('Are you sure you want to delete this bug?')) {
+                fetch(`/api/bugs/${id}`, { method: 'DELETE' })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.success) {
+                            showSuccess('Bug deleted successfully');
+                            loadBugs();
+                        } else {
+                            showError(data.message);
+                        }
+                    })
+                    .catch(err => showError('Failed to delete bug'));
+            }
+        }
+        
+        document.getElementById('bugForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const user = JSON.parse(localStorage.getItem('user'));
+            const bugData = {
+                title: document.getElementById('bugTitle').value,
+                description: document.getElementById('bugDescription').value,
+                assignedTo: document.getElementById('bugAssignedTo').value,
+                priority: document.getElementById('bugPriority').value,
+                status: document.getElementById('bugStatus').value,
+                createdBy: user.username,
+                changedBy: user.username
+            };
+            
+            const url = currentBugId ? `/api/bugs/${currentBugId}` : '/api/bugs';
+            const method = currentBugId ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bugData)
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showSuccess(data.message);
+                        closeBugModal();
+                        loadBugs();
+                    } else {
+                        showError(data.message);
+                    }
+                })
+                .catch(err => showError('Failed to save bug'));
+        });
+        
+        function showSuccess(message) {
+            const el = document.getElementById('successMessage');
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 3000);
+        }
+        
+        function showError(message) {
+            const el = document.getElementById('errorMessage');
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 5000);
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = '/login.html';
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(e) {
+            const bugModal = document.getElementById('bugModal');
+            const bugDetailModal = document.getElementById('bugDetailModal');
+            
+            if (e.target === bugModal) bugModal.style.display = 'none';
+            if (e.target === bugDetailModal) bugDetailModal.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
